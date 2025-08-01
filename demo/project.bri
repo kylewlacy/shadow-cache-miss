@@ -1,7 +1,18 @@
 import * as std from "std";
 
+/**
+ * A dummy "watermark" value. This value can be manually changed to something
+ * else to force re-run all processes.
+ */
 const WATERMARK = "2025-07-31v1";
 
+/**
+ * foo - Generate a random number and saves it to `foo.txt`.
+ *
+ * This is a model for a build that is not Reproducible. When built locally,
+ * you'll get a unique result; when fetched from a remote cache, you'll
+ * get an identical cached result.
+ */
 export function foo(): std.Recipe<std.Directory> {
   return std.runBash`
     mkdir -p "$BRIOCHE_OUTPUT"
@@ -14,6 +25,9 @@ export function foo(): std.Recipe<std.Directory> {
     .toDirectory();
 }
 
+/**
+ * bar - Copy the value from `foo.txt` into `bar.txt`.
+ */
 export function bar(): std.Recipe<std.Directory> {
   return std.runBash`
     mkdir "$BRIOCHE_OUTPUT"
@@ -26,6 +40,14 @@ export function bar(): std.Recipe<std.Directory> {
     .toDirectory();
 }
 
+/**
+ * bar2 - Copy the value from `foo.txt` into `bar.txt` (exactly like `bar`).
+ *
+ * This recipe is identical in every way to `bar`, except the recipe for the
+ * env var `$empty` is different (`empty2` vs. `empty1`). This reveals the
+ * interaction between `process` and `complete_process` recipes and the remote
+ * cache.
+ */
 export function bar2(): std.Recipe<std.Directory> {
   return std.runBash`
     mkdir "$BRIOCHE_OUTPUT"
@@ -38,6 +60,10 @@ export function bar2(): std.Recipe<std.Directory> {
     .toDirectory();
 }
 
+/**
+ * baz - Copy the values from `foo.txt` and `bar.txt` into `baz-foo.txt` and
+ * `baz-bar.txt`, respectively.
+ */
 export function baz(): std.Recipe<std.Directory> {
   return std.runBash`
     mkdir "$BRIOCHE_OUTPUT"
@@ -53,6 +79,13 @@ export function baz(): std.Recipe<std.Directory> {
     .toDirectory();
 }
 
+/**
+ * baz2 - Copy the values from `foo.txt` and `bar.txt` into `baz-foo.txt` and
+ * `baz-bar.txt`, respectively.
+ *
+ * This recipe is identical in every way to `baz`, except the recipe for the
+ * env var `$bar` is different (`bar2` vs. `bar`). See `bar2` for more context.
+ */
 export function baz2(): std.Recipe<std.Directory> {
   return std.runBash`
     mkdir "$BRIOCHE_OUTPUT"
@@ -68,6 +101,9 @@ export function baz2(): std.Recipe<std.Directory> {
     .toDirectory();
 }
 
+/**
+ * empty1 - An empty file.
+ */
 export function empty1(): std.Recipe<std.File> {
   return std.runBash`
     echo '[empty1]'
@@ -77,6 +113,13 @@ export function empty1(): std.Recipe<std.File> {
     .toFile();
 }
 
+/**
+ * empty2 - An empty file.
+ *
+ * The output of this build is exactly identical to `empty1`. The only
+ * difference between them is the shell script itself, meaning we have to bake
+ * both `empty1` and `empty2` to know that they're equivalent.
+ */
 export function empty2(): std.Recipe<std.File> {
   return std.runBash`
     echo '[empty2]'
