@@ -3,6 +3,8 @@ import * as std from "std";
 const FOO_WATERMARK = "2025-07-31v1";
 const BAR_WATERMARK = "2025-07-31v1";
 const BAZ_WATERMARK = "2025-07-31v1";
+const EMPTY1_WATERMARK = "2025-07-31v1";
+const EMPTY2_WATERMARK = "2025-07-31v1";
 
 export function foo(): std.Recipe<std.Directory> {
   return std.runBash`
@@ -24,7 +26,19 @@ export function bar(): std.Recipe<std.Directory> {
     echo "$value" > "$BRIOCHE_OUTPUT/$value.txt"
     ln -s "$value.txt" "$BRIOCHE_OUTPUT/bar.txt"
   `
-    .env({ foo, BAR_WATERMARK })
+    .env({ foo, BAR_WATERMARK, empty: empty1 })
+    .toDirectory();
+}
+
+export function bar2(): std.Recipe<std.Directory> {
+  return std.runBash`
+    mkdir "$BRIOCHE_OUTPUT"
+    value="$(cat "$foo/foo.txt")"
+    echo "[bar] value=$value"
+    echo "$value" > "$BRIOCHE_OUTPUT/$value.txt"
+    ln -s "$value.txt" "$BRIOCHE_OUTPUT/bar.txt"
+  `
+    .env({ foo, BAR_WATERMARK, empty: empty2 })
     .toDirectory();
 }
 
@@ -41,4 +55,37 @@ export function baz(): std.Recipe<std.Directory> {
   `
     .env({ foo, bar, BAZ_WATERMARK })
     .toDirectory();
+}
+
+export function baz2(): std.Recipe<std.Directory> {
+  return std.runBash`
+    mkdir "$BRIOCHE_OUTPUT"
+    foo="$(cat "$foo/foo.txt")"
+    bar="$(cat "$bar/bar.txt")"
+    echo "[baz] foo=$foo bar=$bar"
+    echo "$foo" > "$BRIOCHE_OUTPUT/$foo.txt"
+    echo "$bar" > "$BRIOCHE_OUTPUT/$bar.txt"
+    ln -s "$foo.txt" "$BRIOCHE_OUTPUT/baz-foo.txt"
+    ln -s "$bar.txt" "$BRIOCHE_OUTPUT/baz-bar.txt"
+  `
+    .env({ foo, bar: bar2, BAZ_WATERMARK })
+    .toDirectory();
+}
+
+export function empty1(): std.Recipe<std.File> {
+  return std.runBash`
+    echo '[empty1]'
+    touch "$BRIOCHE_OUTPUT"
+  `
+    .env({ EMPTY1_WATERMARK })
+    .toFile();
+}
+
+export function empty2(): std.Recipe<std.File> {
+  return std.runBash`
+    echo '[empty2]'
+    touch "$BRIOCHE_OUTPUT"
+  `
+    .env({ EMPTY2_WATERMARK })
+    .toFile();
 }
