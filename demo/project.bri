@@ -1,29 +1,44 @@
 import * as std from "std";
 
-const FIZZ_WATERMARK = "2025-07-31v1";
-const BUZZ_WATERMARK = "2025-07-31v1";
+const FOO_WATERMARK = "2025-07-31v1";
+const BAR_WATERMARK = "2025-07-31v1";
+const BAZ_WATERMARK = "2025-07-31v1";
 
-export function fizz(): std.Recipe<std.Directory> {
+export function foo(): std.Recipe<std.Directory> {
   return std.runBash`
-    mkdir -p "$BRIOCHE_OUTPUT/bin"
-    value=$RANDOM
-    echo "[fizz] Writing script with $value"
-    echo '#!/usr/bin/env sh' >> "$BRIOCHE_OUTPUT/bin/fizz"
-    echo "echo $value" >> "$BRIOCHE_OUTPUT/bin/fizz"
-    chmod +x "$BRIOCHE_OUTPUT/bin/fizz"
+    mkdir -p "$BRIOCHE_OUTPUT"
+    foo=$RANDOM
+    echo "[foo] foo=$foo"
+    echo "$foo" > "$BRIOCHE_OUTPUT/$foo.txt"
+    ln -s "$foo.txt" "$BRIOCHE_OUTPUT/foo.txt"
   `
-    .env({ FIZZ_WATERMARK })
+    .env({ FOO_WATERMARK })
     .toDirectory();
 }
 
-export function buzz(): std.Recipe<std.Directory> {
+export function bar(): std.Recipe<std.Directory> {
   return std.runBash`
     mkdir "$BRIOCHE_OUTPUT"
-    value="$(fizz)"
-    echo "[buzz] Called fizz: $value"
-    echo "$value" > "$BRIOCHE_OUTPUT/fizz.txt"
+    value="$(cat "$foo/foo.txt")"
+    echo "[bar] value=$value"
+    echo "$value" > "$BRIOCHE_OUTPUT/$value.txt"
+    ln -s "$value.txt" "$BRIOCHE_OUTPUT/bar.txt"
   `
-    .env({ BUZZ_WATERMARK })
-    .dependencies(fizz)
+    .env({ foo, BAR_WATERMARK })
+    .toDirectory();
+}
+
+export function baz(): std.Recipe<std.Directory> {
+  return std.runBash`
+    mkdir "$BRIOCHE_OUTPUT"
+    foo="$(cat "$foo/foo.txt")"
+    bar="$(cat "$bar/bar.txt")"
+    echo "[baz] foo=$foo bar=$bar"
+    echo "$foo" > "$BRIOCHE_OUTPUT/$foo.txt"
+    echo "$bar" > "$BRIOCHE_OUTPUT/$bar.txt"
+    ln -s "$foo.txt" "$BRIOCHE_OUTPUT/baz-foo.txt"
+    ln -s "$bar.txt" "$BRIOCHE_OUTPUT/baz-bar.txt"
+  `
+    .env({ foo, bar, BAZ_WATERMARK })
     .toDirectory();
 }
