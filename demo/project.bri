@@ -1,10 +1,6 @@
 import * as std from "std";
 
-const FOO_WATERMARK = "2025-07-31v1";
-const BAR_WATERMARK = "2025-07-31v1";
-const BAZ_WATERMARK = "2025-07-31v1";
-const EMPTY1_WATERMARK = "2025-07-31v1";
-const EMPTY2_WATERMARK = "2025-07-31v1";
+const WATERMARK = "2025-07-31v1";
 
 export function foo(): std.Recipe<std.Directory> {
   return std.runBash`
@@ -14,7 +10,7 @@ export function foo(): std.Recipe<std.Directory> {
     echo "$foo" > "$BRIOCHE_OUTPUT/$foo.txt"
     ln -s "$foo.txt" "$BRIOCHE_OUTPUT/foo.txt"
   `
-    .env({ FOO_WATERMARK })
+    .env({ WATERMARK })
     .toDirectory();
 }
 
@@ -26,7 +22,7 @@ export function bar(): std.Recipe<std.Directory> {
     echo "$value" > "$BRIOCHE_OUTPUT/$value.txt"
     ln -s "$value.txt" "$BRIOCHE_OUTPUT/bar.txt"
   `
-    .env({ foo, BAR_WATERMARK, empty: empty1 })
+    .env({ foo, WATERMARK, empty: empty1 })
     .toDirectory();
 }
 
@@ -38,7 +34,7 @@ export function bar2(): std.Recipe<std.Directory> {
     echo "$value" > "$BRIOCHE_OUTPUT/$value.txt"
     ln -s "$value.txt" "$BRIOCHE_OUTPUT/bar.txt"
   `
-    .env({ foo, BAR_WATERMARK, empty: empty2 })
+    .env({ foo, WATERMARK, empty: empty2 })
     .toDirectory();
 }
 
@@ -53,7 +49,7 @@ export function baz(): std.Recipe<std.Directory> {
     ln -s "$foo.txt" "$BRIOCHE_OUTPUT/baz-foo.txt"
     ln -s "$bar.txt" "$BRIOCHE_OUTPUT/baz-bar.txt"
   `
-    .env({ foo, bar, BAZ_WATERMARK })
+    .env({ foo, bar, WATERMARK })
     .toDirectory();
 }
 
@@ -68,7 +64,7 @@ export function baz2(): std.Recipe<std.Directory> {
     ln -s "$foo.txt" "$BRIOCHE_OUTPUT/baz-foo.txt"
     ln -s "$bar.txt" "$BRIOCHE_OUTPUT/baz-bar.txt"
   `
-    .env({ foo, bar: bar2, BAZ_WATERMARK })
+    .env({ foo, bar: bar2, WATERMARK })
     .toDirectory();
 }
 
@@ -77,7 +73,7 @@ export function empty1(): std.Recipe<std.File> {
     echo '[empty1]'
     touch "$BRIOCHE_OUTPUT"
   `
-    .env({ EMPTY1_WATERMARK })
+    .env({ WATERMARK })
     .toFile();
 }
 
@@ -86,6 +82,6 @@ export function empty2(): std.Recipe<std.File> {
     echo '[empty2]'
     touch "$BRIOCHE_OUTPUT"
   `
-    .env({ EMPTY2_WATERMARK })
+    .env({ WATERMARK })
     .toFile();
 }
